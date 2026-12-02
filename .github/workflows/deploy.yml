@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   code-safety:
-    uses: ./.github/workflows/code-safety.yml
+    uses: ./.github/workflows/code_safety.yml
 
   push-to-registry:
     needs: code-safety
@@ -35,9 +35,16 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - run: curl --fail -sS --get
-              --data-urlencode "imgURL=$IMG" "$HOOK"
+      - name: Desplegar en Render
+        env:
+          IMG: ghcr.io/josel27/python-cicd-kata:latest
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: >
+          curl --fail -sS --get
+          --data-urlencode "imgURL=$IMG"
+          "$HOOK"
 
       - name: Enlace
-        run: echo "[Abrir la app](${{ vars.RENDER_URL }})"
-              >> $GITHUB_STEP_SUMMARY
+        run: >
+          echo "[Abrir la app](${{ vars.RENDER_URL }})"
+          >> "$GITHUB_STEP_SUMMARY"
